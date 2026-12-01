@@ -15,6 +15,7 @@
 <link rel="preload" href="/sports/fonts/luckiest-guy-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="penalty.css?v=10">
 <link rel="stylesheet" href="/sports/comic.css?v=6">
+<link rel="stylesheet" href="/sports/loading.css?v=1">
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -80,9 +81,9 @@
 </section>
 
 <div id="loading"><div class="load-box"><div class="load-title">PENALTY STAR</div><div class="load-bar"><i id="loadFill"></i></div><div class="load-text" id="loadText">Getting the stadium ready…</div></div></div>
+<script type="module" src="/sports/loading.js?v=1" data-sport="penalty"></script>   <!-- (2026-12-01: the loading screen in this game's look) -->
 <noscript>Penalty Star needs JavaScript.</noscript>
 <script src="packages.js?v=1"></script>
-<script src="/sports/packages-de.js?v=1"></script>
 <script src="/shared/pack-picker.js?v=8"></script>
 <script src="/shared/content.js?v=1"></script>
 <script type="module" src="game.js?v=25"></script>
