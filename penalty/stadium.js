@@ -77,24 +77,24 @@ function canvas(w, h) { const c = document.createElement('canvas'); c.width = w;
 function makeSky() {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { uSun: { value: new THREE.Vector3(-0.55, 0.16, -0.82).normalize() } },
+    uniforms: { uSun: { value: new THREE.Vector3(-0.3, 0.13, 0.95).normalize() } },   // (2026-12-02: the golden hour: the low sun ahead, over the goal)
     vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }`,
     fragmentShader: `varying vec3 vD; uniform vec3 uSun;
       void main(){
         float h = vD.y;
-        vec3 zen = vec3(0.07, 0.10, 0.32), mid = vec3(0.22, 0.27, 0.62), hor = vec3(0.98, 0.70, 0.62), low = vec3(0.62, 0.58, 0.78);   // (2026-11-24, Christmas: a winter dusk)
+        vec3 zen = vec3(0.26, 0.30, 0.78), mid = vec3(0.62, 0.52, 0.86), hor = vec3(1.0, 0.68, 0.38), low = vec3(0.92, 0.62, 0.48);   // (2026-12-02, Michal's golden-hour picture: lilac-blue up high, gold at the horizon; was a Christmas winter dusk)
         vec3 c = mix(hor, mid, smoothstep(0.0, 0.22, h));
         c = mix(c, zen, smoothstep(0.2, 0.75, h));
         c = mix(low, c, smoothstep(-0.12, 0.0, h));
         float s = max(dot(vD, uSun), 0.0);
-        c += vec3(1.0, 0.75, 0.45) * (pow(s, 6.0) * 0.35 + pow(s, 120.0) * 0.8);
+        c += vec3(1.0, 0.75, 0.42) * (pow(s, 6.0) * 0.4 + pow(s, 120.0) * 0.9 + smoothstep(0.9983, 0.9988, s) * 2.0);   /* (with the sun's own disc) */
         // a few soft streaky clouds
         float cl = sin(vD.x * 9.0 + vD.z * 3.0) * sin(vD.z * 7.0 - vD.x * 2.0 + 1.3) * 0.5 + 0.5;
         cl *= smoothstep(0.05, 0.2, h) * (1.0 - smoothstep(0.35, 0.6, h));
         c = mix(c, vec3(0.85, 0.82, 0.95), smoothstep(0.62, 0.95, cl) * 0.3);
         // stars in the dark part of the sky
         vec3 sd = floor(vD * 260.0); float st = fract(sin(dot(sd, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-        c += vec3(1.0, 0.97, 0.9) * step(0.9975, st) * smoothstep(0.25, 0.6, h) * 0.9;
+        c += vec3(1.0, 0.97, 0.9) * step(0.9975, st) * smoothstep(0.25, 0.6, h) * 0.0;   /* (no stars before night) */
         gl_FragColor = vec4(c, 1.0);
       }`,
   });
@@ -120,7 +120,7 @@ function makePitch() {
     `).replace('#include <map_fragment>', `
       vec2 p = vW.xz;
       float band = mod(floor((p.y + 110.0) / 5.5), 2.0);
-      vec3 g1 = vec3(0.235, 0.56, 0.17), g2 = vec3(0.30, 0.65, 0.21);
+      vec3 g1 = vec3(0.21, 0.42, 0.09), g2 = vec3(0.27, 0.50, 0.12);   // (2026-12-02: a warmer, deeper grass for the golden hour; was 0.235,0.56,0.17 / 0.30,0.65,0.21)
       vec3 col = mix(g1, g2, band);
       float n = vnoise(p * 1.7) * 0.6 + vnoise(p * 7.0) * 0.4;
       col *= 0.9 + 0.14 * n;

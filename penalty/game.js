@@ -6,7 +6,7 @@ import { RoomEnvironment } from './lib/RoomEnvironment.js';
 import { makeFoxino, POSES } from './foxino.js';
 import { loadFoxino, KIT_PARTS } from './foxino-glb.js?v=3';
 import { makeRob, RPOSES, ROB_BODY_Y } from './rob.js?v=2';
-import { makeStadium, loadStadiumModels, dressModel } from './stadium.js?v=5';
+import { makeStadium, loadStadiumModels, dressModel } from './stadium.js?v=6';
 import { GLTFLoader as GLTFLoaderLR } from './lib/GLTFLoader.js';
 import { makeBall, makeBlob, makeBubble, makeConfetti, makeSparks, BALL_R } from './props.js';
 import { sfx, unlock, crowd as crowdSound, setMuted, isMuted } from './sound.js';
@@ -102,9 +102,9 @@ scene.add(camera);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.5;
-scene.add(new THREE.HemisphereLight(0xdde4ff, 0x7d8aa6, 1.25));   // (Christmas: a cool winter sky, snow light from below)
-const key = new THREE.DirectionalLight(0xffd9ad, 2.2); key.position.set(9, 22, 26); scene.add(key);
-const rimL = new THREE.DirectionalLight(0xffe0b8, 1.3); rimL.position.set(-14, 12, -24); scene.add(rimL);
+scene.add(new THREE.HemisphereLight(0x9aa6ff, 0x9a8090, 0.95));   // (2026-12-02, Michal's golden-hour picture: a lilac-blue sky fill, so the shadows go cool; was a cool winter sky 0xdde4ff 1.25)
+const key = new THREE.DirectionalLight(0xffb874, 3.0);   /* (the low golden sun ahead, over the goal) */ key.position.set(9, 22, 26); scene.add(key);
+const rimL = new THREE.DirectionalLight(0xff9f6a, 1.1); rimL.position.set(-14, 12, -24); scene.add(rimL);
 
 /* (2026-11-17, the user: "put this lighting setting you did in Adventures to ... penalties") the Foxino Adventures look:
    soft sun shadows over the goal mouth, then ONE full-screen pass with a cheap ambient occlusion (darker creases, the foot of
@@ -136,7 +136,9 @@ function postInit(w, h) {
             float diff = d - dd; occ += smoothstep(.02, .35, diff) * (1.0 - smoothstep(.6, 2.2, diff)); }
           occ = clamp(occ / 10.0, 0.0, 1.0) * (1.0 - smoothstep(70.0, 120.0, d)); c *= mix(vec3(1.0), vec3(.62, .6, .78), occ * uAO * .85); }
         float L = dot(c, vec3(.299, .587, .114));
-        c = mix(vec3(L), c, 1.04);
+        c = mix(vec3(L), c, 1.15);
+        c += vec3(.028, .012, .06) * (1.0 - smoothstep(0.0, .5, L));   // (2026-12-02, Michal's golden-hour picture: lilac-blue shadows, gold lights)
+        c *= mix(vec3(1.0), vec3(1.07, 1.018, .915), smoothstep(.25, 1.1, L));
         c += vec3(.012, .01, .03) * (1.0 - smoothstep(0.0, .35, L));
         c *= mix(vec3(1.0), vec3(1.03, 1.01, .96), smoothstep(.3, 1.0, L));
         vec2 q = vUv - .5; c *= 1.0 - dot(q, q) * .3;
