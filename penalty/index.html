@@ -2,6 +2,7 @@
 <html lang="en" data-fx="penalty">
 <head>
 <meta charset="utf-8">
+<script src="/sports/boot.js?v=1" data-mb="2"></script>   <!-- (2026-12-02, perf audit: retry on weak Wi-Fi, real load progress, auto-retry when stuck) -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,7 +12,7 @@
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:ital,wght@0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:ital,wght@0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preload" href="/sports/fonts/luckiest-guy-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="penalty.css?v=10">
 <link rel="stylesheet" href="/sports/comic.css?v=6">
@@ -81,11 +82,11 @@
 </section>
 
 <div id="loading"><div class="load-box"><div class="load-title">PENALTY STAR</div><div class="load-bar"><i id="loadFill"></i></div><div class="load-text" id="loadText">Getting the stadium ready…</div></div></div>
-<script type="module" src="/sports/loading.js?v=2" data-sport="penalty"></script>   <!-- (2026-12-01: the loading screen in this game's look) -->
+<script type="module" async src="/sports/loading.js?v=2" data-sport="penalty"></script>   <!-- (2026-12-01: the loading screen in this game's look) -->
 <noscript>Penalty Star needs JavaScript.</noscript>
-<script src="packages.js?v=1"></script>
-<script src="/shared/pack-picker.js?v=8"></script>
-<script src="/shared/content.js?v=1"></script>
+<script defer src="packages.js?v=1"></script>
+<script defer src="/shared/pack-picker.js?v=8"></script>
+<script defer src="/shared/content.js?v=1"></script>
 <script type="module" src="game.js?v=26"></script>
 </body>
 </html>
