@@ -12,6 +12,7 @@ import { makeBall, makeBlob, makeBubble, makeConfetti, makeSparks, BALL_R } from
 import { sfx, unlock, crowd as crowdSound, setMuted, isMuted } from './sound.js';
 import { clamp, lerp, smooth, easeOut, easeIn, easeInOut, backOut, damp } from './mat.js';
 import { MP } from '/sports/mp.js?v=3';
+import { LOW, warm as warmAll, postStates } from '/sports/perf.js?v=1';   // (2026-12-03, Prompt Queue: the loading screen stays until every texture is on the GPU and every shader is compiled: /sports/perf.js)
 import { penaltyPodium, holdPodium } from './podium-pk.js?v=1';   // (2026-12-03: the 3D podium after the shootout)
 // (2026-11-25, "Multiplayer patch") two players in a Foxino Sports party: one in goal, one on the spot, and BOTH answer the same question.
 // The striker's right word = a shot on target; the keeper's right word = a dive to the right place. Both right = the keeper catches it,
@@ -113,7 +114,7 @@ const rimL = new THREE.DirectionalLight(0xff9f6a, 1.1); rimL.position.set(-14, 1
    1 = shadows + grade, 0 = the old direct drawing; a slow device steps down a level before it lowers the resolution. */
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const GFX = { level: /[?&]gfx=0/.test(location.search) ? 0 : 2, t: 0 };
-{ key.castShadow = true; key.shadow.mapSize.set(2048, 2048); const c = key.shadow.camera; c.left = -14; c.right = 14; c.top = 14; c.bottom = -14; c.near = 1; c.far = 100; c.updateProjectionMatrix();
+{ key.castShadow = true; key.shadow.mapSize.set(LOW ? 1024 : 2048, LOW ? 1024 : 2048); const c = key.shadow.camera; c.left = -14; c.right = 14; c.top = 14; c.bottom = -14; c.near = 1; c.far = 100; c.updateProjectionMatrix();
   key.shadow.bias = -.0005; key.shadow.normalBias = .03; key.shadow.radius = 4; key.userData.dir = key.position.clone().normalize(); key.target.position.set(0, 0, 5); key.position.copy(key.target.position).addScaledVector(key.userData.dir, 50); scene.add(key.target); }
 function shadowSweep(sc) { sc.traverse((o) => { if (!o.isMesh || o.userData.sh) return; o.userData.sh = 1; const m = Array.isArray(o.material) ? o.material[0] : o.material;
   if (!m || m.isShaderMaterial && !m.lights || m.isMeshBasicMaterial || m.isSpriteMaterial || m.isPointsMaterial) return;
@@ -1509,14 +1510,16 @@ function init() {
   setPhase('menu');
   camSnap = true;
   $('loadFill').style.width = '100%';
-  setTimeout(() => {
+  // (2026-12-03, Prompt Queue: "the loading screen must not end until every model and texture is downloaded AND uploaded to the GPU; then render the
+  // whole starting scene once hidden") the whole stadium is drawn once behind the loading screen, nothing hidden or culled, with its shadows
+  warmAll(renderer, scene, camera, { text: (t) => { $('loadText').textContent = t; }, states: postStates(renderer, GFX, () => POST.rt, (lvl) => { key.castShadow = lvl > 0; }), draw: drawFrame }).catch((e) => console.warn('warm', e)).then(() => setTimeout(() => {
     ui.loading.classList.add('gone');
     if (REMOTE) { window.parent.postMessage({ fs: 'ready', slot: RSLOT }, '*'); window.PS.ready = true; return; }
     if (LIST) { window.PS.ready = true; unlock(); if (MPG.on) mpStart(); else startGame(); return; }
     ui.start.classList.remove('hidden');
     $('playBtn').classList.add('pulse');
     window.PS.ready = true;
-  }, 150);
+  }, 60));
 }
 
 // ---------- test hooks ----------
