@@ -12,6 +12,7 @@ import { makeBall, makeBlob, makeBubble, makeConfetti, makeSparks, BALL_R } from
 import { sfx, unlock, crowd as crowdSound, setMuted, isMuted } from './sound.js';
 import { clamp, lerp, smooth, easeOut, easeIn, easeInOut, backOut, damp } from './mat.js';
 import { MP } from '/sports/mp.js?v=3';
+import { penaltyPodium, holdPodium } from './podium-pk.js?v=1';   // (2026-12-03: the 3D podium after the shootout)
 // (2026-11-25, "Multiplayer patch") two players in a Foxino Sports party: one in goal, one on the spot, and BOTH answer the same question.
 // The striker's right word = a shot on target; the keeper's right word = a dive to the right place. Both right = the keeper catches it,
 // nobody scores. The roles swap every penalty. The answer time shrinks from 14 s to 7 s by the last penalty. The party's host is the referee:
@@ -149,7 +150,7 @@ function postInit(w, h) {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), POST.mat); quad.frustumCulled = false; POST.sc = new THREE.Scene(); POST.sc.add(quad);
 }
 function drawFrame() {
-  const G = GFX.level; renderer.shadowMap.enabled = G > 0; key.castShadow = G > 0 && camera.position.y > -20;   // (no sun shadows down in the Locker room)
+  const G = GFX.level; renderer.shadowMap.enabled = G > 0; key.castShadow = G > 0 && camera.position.y > -20 && S.phase !== 'podium';   /* (2026-12-03: no sun shadows while the podium is up: the stands' shadow pass took a phone past 100k triangles; the podium has soft round shadows) */   // (no sun shadows down in the Locker room)
   if (G > 0 && (GFX.t++ % 30) === 0) shadowSweep(scene);
   if (G === 0) { renderer.render(scene, camera); return; }
   renderer.getDrawingBufferSize(POST.sz); const w = Math.max(1, POST.sz.x | 0), h = Math.max(1, POST.sz.y | 0);
@@ -608,6 +609,7 @@ function rigClose(out) {
   out.fov = c.fov || 38; out.fx = 0.5; out.fy = 0.5;
 }
 function rigFor(out) {
+  if (S.phase === 'podium' && PODIUM) return PODIUM.rig(out);   // (2026-12-03: the podium's camera move)
   if (S.closeup) return rigClose(out);
   if (S.phase === 'locker') return rigLocker(out);
   if (S.phase === 'menu' || S.phase === 'loading') return rigMenu(out);
@@ -1000,7 +1002,24 @@ function advance() {
   });
 }
 
+// (2026-12-03, Prompt Queue podium card) after the last kick: the podium in front of the goal (podium-pk.js), the winner on the tall block,
+// then the result card as before. You are Foxino; the other side is Rob (in a party, with your friend's name). ?podium=0 = straight to the card
+let PODIUM = null;
+async function runPodium() {
+  setPhase('podium'); S.gk = false; S.q = null; S.podRun = true; ui.hud.classList.add('hidden'); bubbles.forEach((b) => { b.mesh.visible = false; }); labelEls.forEach((l) => { l.style.opacity = '0'; }); ball.visible = false;
+  const W = shootoutWinner(), me = myTeam(), goals = (t) => (t === 0 ? W.a : W.b), kicks = W.na + W.nb, A = S.ans || []; let right = 0;
+  for (let k = 0; k < kicks; k++) { const x = A[k] || {}, mine = MPG.on && !MP.host ? x.g : x.h; if (mine && mine.ok) right++; }
+  const share = kicks ? right / kicks : 0, stars = share >= 0.8 ? 3 : share >= 0.6 ? 2 : 1, gl = (n) => `${n} goal${n === 1 ? '' : 's'}`;
+  const mine = { who: 'fox', me: true, name: 'YOU', line: `${gl(goals(me))} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}` }, other = { who: 'rob', name: teamName(1 - me), line: gl(goals(1 - me)) };
+  try { PODIUM = await penaltyPodium({ scene, camera, fox, rob, rows: W.w === me ? [mine, other] : [other, mine], from: { pos: camera.position.clone(), look: CAM.look.clone(), fov: camera.fov } });
+    S.cheer = 1; try { sfx.cheer(); } catch (e) {} await holdPodium(PODIUM); }
+  catch (e) { console.warn('podium', e); }
+  finally { if (PODIUM) { PODIUM.dispose(); PODIUM = null; } ball.visible = true; S.podRun = false; }
+}
 function finish() {
+  if (S.podRun) return;   // (the podium is up: it calls finish when it is done)
+  if (!S.podDone && !REMOTE && !/[?&]podium=0/.test(location.search)) { S.podDone = true; runPodium().then(finish, finish); return; }
+  S.podDone = false;
   setPhase('end'); S.gk = false;
   S.q = null;
   ui.hud.classList.add('hidden');
@@ -1351,6 +1370,7 @@ function frame(now) {
   if (S.phase === 'shot') updateShot(dt);
   animateFox(dt);
   animateRob(dt);
+  if (PODIUM) PODIUM.update(dt);   // (2026-12-03: the podium's players, sparks, confetti, tags)
   animateBall(dt);
   animateBubbles(dt);
   updateCamera(S.paused ? 0 : rdt * S.timeScale);
