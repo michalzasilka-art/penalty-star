@@ -12,7 +12,7 @@ import { makeBall, makeBlob, makeBubble, makeConfetti, makeSparks, BALL_R } from
 import { sfx, unlock, crowd as crowdSound, setMuted, isMuted } from './sound.js';
 import { clamp, lerp, smooth, easeOut, easeIn, easeInOut, backOut, damp } from './mat.js';
 import { MP } from '/sports/mp.js?v=3';
-import { LOW, warm as warmAll, postStates } from '/sports/perf.js?v=1';   // (2026-12-03, Prompt Queue: the loading screen stays until every texture is on the GPU and every shader is compiled: /sports/perf.js)
+import { LOW, warm as warmAll, postStates } from '/sports/perf.js?v=2';   // (2026-12-03, Prompt Queue: the loading screen stays until every texture is on the GPU and every shader is compiled: /sports/perf.js)
 import { penaltyPodium, holdPodium } from './podium-pk.js?v=1';   // (2026-12-03: the 3D podium after the shootout)
 // (2026-11-25, "Multiplayer patch") two players in a Foxino Sports party: one in goal, one on the spot, and BOTH answer the same question.
 // The striker's right word = a shot on target; the keeper's right word = a dive to the right place. Both right = the keeper catches it,
