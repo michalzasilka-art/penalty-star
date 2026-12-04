@@ -12,7 +12,8 @@ import { makeBall, makeBlob, makeBubble, makeConfetti, makeSparks, BALL_R } from
 import { sfx, unlock, crowd as crowdSound, setMuted, isMuted } from './sound.js';
 import { clamp, lerp, smooth, easeOut, easeIn, easeInOut, backOut, damp } from './mat.js';
 import { MP } from '/sports/mp.js?v=3';
-import { LOW, warm as warmAll, postStates, makeGovernor, pace } from '/sports/perf.js?v=3';   // (2026-12-03, Prompt Queue: the loading screen stays until every texture is on the GPU and every shader is compiled: /sports/perf.js)
+import { LOW, QL, warm as warmAll, postStates, makeGovernor, pace } from '/sports/perf.js?v=4';
+import { mountQuality } from '/sports/quality-ui.js?v=1';   /* (2026-12-04, Prompt Queue "quality check and setting": the level's resolution, look, draw distance and particles come from /sports/perf.js; the Graphics button is /sports/quality-ui.js) */   // (2026-12-03, Prompt Queue: the loading screen stays until every texture is on the GPU and every shader is compiled: /sports/perf.js)
 import { penaltyPodium, holdPodium } from './podium-pk.js?v=1';   // (2026-12-03: the 3D podium after the shootout)
 // (2026-11-25, "Multiplayer patch") two players in a Foxino Sports party: one in goal, one on the spot, and BOTH answer the same question.
 // The striker's right word = a shot on target; the keeper's right word = a dive to the right place. Both right = the keeper catches it,
@@ -92,7 +93,7 @@ try {
 }
 canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 canvas.addEventListener('webglcontextrestored', () => location.reload());
-let pr = Math.min(window.devicePixelRatio || 1, 2);
+let pr = Math.min(window.devicePixelRatio || 1, QL.pr);
 renderer.setPixelRatio(pr);
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.toneMapping = THREE.NeutralToneMapping;
@@ -1513,7 +1514,7 @@ function init() {
     ui.loading.classList.add('gone');
     if (REMOTE) { window.parent.postMessage({ fs: 'ready', slot: RSLOT }, '*'); window.PS.ready = true; return; }
     if (LIST) { window.PS.ready = true; unlock(); if (MPG.on) mpStart(); else startGame(); return; }
-    ui.start.classList.remove('hidden');
+    ui.start.classList.remove('hidden'); mountQuality(ui.start, { top: true, picked: QL.auto ? QL.level : '' });
     $('playBtn').classList.add('pulse');
     window.PS.ready = true;
   }, 60));
