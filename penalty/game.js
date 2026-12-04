@@ -12,7 +12,7 @@ import { makeBall, makeBlob, makeBubble, makeConfetti, makeSparks, BALL_R } from
 import { sfx, unlock, crowd as crowdSound, setMuted, isMuted } from './sound.js';
 import { clamp, lerp, smooth, easeOut, easeIn, easeInOut, backOut, damp } from './mat.js';
 import { MP } from '/sports/mp.js?v=3';
-import { LOW, warm as warmAll, postStates } from '/sports/perf.js?v=2';   // (2026-12-03, Prompt Queue: the loading screen stays until every texture is on the GPU and every shader is compiled: /sports/perf.js)
+import { LOW, warm as warmAll, postStates, makeGovernor, pace } from '/sports/perf.js?v=3';   // (2026-12-03, Prompt Queue: the loading screen stays until every texture is on the GPU and every shader is compiled: /sports/perf.js)
 import { penaltyPodium, holdPodium } from './podium-pk.js?v=1';   // (2026-12-03: the 3D podium after the shootout)
 // (2026-11-25, "Multiplayer patch") two players in a Foxino Sports party: one in goal, one on the spot, and BOTH answer the same question.
 // The striker's right word = a shot on target; the keeper's right word = a dive to the right place. Both right = the keeper catches it,
@@ -1362,8 +1362,11 @@ function updateCrowd(dt) {
 
 // ---------- main loop ----------
 let last = performance.now(), slowFrames = 0, frames = 0;
+let GOV = null;
 function frame(now) {
   requestAnimationFrame(frame);
+  if (!pace(now, S.phase === 'menu' || S.phase === 'loading')) return;   /* (2026-12-04, Prompt Queue "steady frame rate": /sports/perf.js: at most 60 pictures a second, 30 on the start screen, none in a hidden tab; the quality steps down and back up by itself) */
+  const t0 = performance.now(), rawMs = now - last; if (!GOV) GOV = makeGovernor({ renderer, G: GFX, get: () => pr, set: (v) => { pr = v; resize(); } });
   const rdt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
   let dt = S.paused ? 0 : rdt * S.timeScale;
   dt *= S.slow;
@@ -1385,13 +1388,7 @@ function frame(now) {
   sparks.update(dt);
   S.shake = Math.max(0, S.shake - rdt * 2.4);
   drawFrame();
-  // lower the resolution on slow devices (never raise it again)
-  if (rdt > 0 && !S.paused) { frames++; if (rdt > 1 / 38) slowFrames++; }
-  if (frames >= 90) {
-    if (slowFrames > 45 && GFX.level > 0) GFX.level--;   // (the new look goes first, then the resolution)
-    else if (slowFrames > 45 && pr > 1) { pr = Math.max(1, pr - 0.25); resize(); }
-    frames = 0; slowFrames = 0;
-  }
+  if (!S.paused) GOV.tick(rawMs, performance.now() - t0);   /* (was: lower the look, then the resolution, and never raise them again) */
 }
 
 // ---------- (2026-11-17) Foxino Sports remote control ----------
